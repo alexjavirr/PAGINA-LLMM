@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183a2d">
+  <meta name="description" content="Juega al blackjack con fichas virtuales, sin dinero real.">
+  <title>Blackjack 21 — Mesa de práctica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --felt: #183a2d;
+      --felt-light: #265541;
+      --paper: #f2efe5;
+      --surface: #fffdf7;
+      --ink: #20251f;
+      --muted: #73766c;
+      --line: #dedace;
+      --gold: #e5c46a;
+      --red: #c64035;
+      --display: "Space Grotesk", sans-serif;
+      --body: "DM Sans", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar { height: 66px; display: flex; align-items: center; background: var(--felt); color: white; }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+    .brand-mark { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font-size: 12px; }
+    .demo-badge { padding: 7px 10px; border: 1px solid rgba(229,196,106,.55); border-radius: 3px; color: #f2d98c; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+
+    main { padding: 24px 0 42px; }
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+    .eyebrow { margin: 0 0 5px; color: #986e19; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: var(--display); font-size: clamp(29px, 4vw, 42px); font-weight: 700; line-height: 1; letter-spacing: 0; }
+    .heading-note { max-width: 340px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: right; }
+    .scorebar { min-height: 67px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; gap: 12px; margin-bottom: 14px; padding: 11px 17px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
+    .score-item span { display: block; color: var(--muted); font-size: 9px; font-weight: 700; text-transform: uppercase; }
+    .score-item strong { display: block; margin-top: 3px; font-family: var(--display); font-size: 20px; font-variant-numeric: tabular-nums; }
+    .score-item:not(:first-child) { padding-left: 15px; border-left: 1px solid var(--line); }
+    .score-item:last-child { text-align: right; padding-right: 4px; }
+    .chip-icon { color: #a47d25; }
+
+    .table-layout { display: grid; grid-template-columns: minmax(0, 1fr) 315px; gap: 14px; align-items: stretch; }
+    .game-panel, .action-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+    .panel-head { min-height: 49px; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0; font-family: var(--display); font-size: 14px; }
+    .round-label { color: var(--muted); font-size: 9px; }
+    .table-felt { min-height: 440px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background-color: var(--felt); background-image: radial-gradient(ellipse at 50% 46%, rgba(74,135,88,.33), transparent 68%), repeating-linear-gradient(45deg, transparent 0 33px, rgba(255,255,255,.025) 34px 35px); color: white; }
+    .hand { min-height: 138px; text-align: center; }
+    .hand-label { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; color: #e0eadf; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .hand-total { min-width: 25px; height: 25px; display: inline-grid; place-items: center; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; color: var(--gold); font-size: 10px; font-variant-numeric: tabular-nums; }
+    .cards { min-height: 96px; display: flex; align-items: flex-start; justify-content: center; gap: 8px; }
+    .card { width: 63px; height: 91px; position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #e6e2d7; border-radius: 6px; background: #fffdf7; color: #222721; box-shadow: 0 4px 9px rgba(0,0,0,.2); animation: deal .24s ease-out both; }
+    .card.red { color: #b5332c; }
+    .card-corner { position: absolute; top: 5px; left: 6px; display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 700; line-height: 1; }
+    .card-corner.bottom { top: auto; right: 6px; bottom: 5px; left: auto; transform: rotate(180deg); }
+    .card-rank { font-family: var(--display); font-size: 25px; line-height: 1; }
+    .card-suit { margin-top: 2px; font-size: 21px; line-height: 1; }
+    .card-back { border: 4px solid #f4e3aa; background: repeating-linear-gradient(45deg, #9f382e 0 5px, #b54437 5px 10px); }
+    .card-back::after { width: 33px; height: 48px; border: 1px solid rgba(255,255,255,.65); border-radius: 50%; content: "A"; display: grid; place-items: center; color: #f8e9ba; font-family: var(--display); font-size: 20px; }
+    .table-center { min-height: 73px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; margin: 4px 0 8px; border-top: 1px solid rgba(255,255,255,.2); border-bottom: 1px solid rgba(255,255,255,.2); text-align: center; }
+    .game-message { max-width: 440px; min-height: 16px; margin: 0; color: #f2d98c; font-size: 11px; font-weight: 600; line-height: 1.5; }
+    .active-bet { color: rgba(255,255,255,.75); font-size: 9px; }
+    .player-hand { padding-top: 4px; }
+    .action-panel { padding-bottom: 14px; }
+    .wager { padding: 15px; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: var(--muted); font-size: 9px; font-weight: 700; }
+    .amount-row { display: flex; gap: 6px; }
+    .amount-row input { width: 100%; min-width: 0; height: 39px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; outline: 0; background: white; color: var(--ink); font-size: 12px; }
+    .amount-row input:focus { border-color: var(--felt-light); box-shadow: 0 0 0 3px rgba(38,85,65,.12); }
+    .preset-row { display: flex; gap: 5px; margin-top: 8px; }
+    .preset { flex: 1; min-height: 30px; border: 1px solid var(--line); border-radius: 4px; background: #f4f0e5; color: #655323; font-size: 9px; font-weight: 700; cursor: pointer; }
+    .preset:hover, .preset[aria-pressed="true"] { border-color: var(--gold); background: #f3e5b7; }
+    .deal-button { width: 100%; min-height: 43px; margin-top: 12px; border: 0; border-radius: 4px; background: var(--red); color: white; font-family: var(--display); font-size: 13px; cursor: pointer; transition: background .15s, transform .15s; }
+    .deal-button:hover:not(:disabled) { transform: translateY(-1px); background: #a8322a; }
+    .deal-button:disabled { background: #c9c4b8; color: #f7f5ef; cursor: not-allowed; }
+    .wager-status { min-height: 27px; margin: 8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .divider { height: 1px; margin: 0 15px; background: var(--line); }
+    .controls { padding: 14px 15px; }
+    .controls h3 { margin: 0 0 10px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .game-button { min-height: 40px; border: 1px solid var(--line); border-radius: 4px; background: white; font-size: 10px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s, border-color .15s; }
+    .game-button:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--felt-light); background: #f0f5ef; }
+    .game-button:disabled { opacity: .48; cursor: not-allowed; }
+    .game-button.primary-action { border-color: var(--felt-light); background: var(--felt-light); color: white; }
+    .game-button.double-action { grid-column: 1 / -1; color: #765d1f; }
+    .reset-button { width: calc(100% - 30px); min-height: 35px; margin: 2px 15px 0; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--muted); font-size: 9px; font-weight: 600; cursor: pointer; }
+    .reset-button:hover:not(:disabled) { background: #f5f1e7; color: var(--ink); }
+    .reset-button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .bottom-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; margin-top: 14px; }
+    .stats-panel, .rules-panel { min-height: 86px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
+    .bottom-title { margin: 0 0 8px; font-family: var(--display); font-size: 11px; }
+    .stats { display: flex; gap: 18px; }
+    .stat span { display: block; color: var(--muted); font-size: 8px; text-transform: uppercase; }
+    .stat strong { display: block; margin-top: 3px; font-family: var(--display); font-size: 16px; }
+    .rules-panel p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    footer { padding: 15px 0 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 12px; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #487edb; outline-offset: 2px; }
+    @keyframes deal { from { opacity: 0; transform: translateY(-12px) rotate(-5deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
+    @media (max-width: 780px) {
+      .table-layout { grid-template-columns: minmax(0, 1fr) 290px; gap: 10px; }
+      .table-felt { min-height: 420px; padding-inline: 14px; }
+      .card { width: 55px; height: 82px; }
+      .card-rank { font-size: 22px; }
+      .card-suit { font-size: 18px; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 28px); }
+      .topbar { height: 58px; }
+      main { padding-top: 19px; }
+      .heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .heading-note { text-align: left; }
+      .scorebar { gap: 6px; padding-inline: 10px; }
+      .score-item strong { font-size: 15px; }
+      .score-item span { font-size: 8px; }
+      .score-item:not(:first-child) { padding-left: 9px; }
+      .table-layout { grid-template-columns: 1fr; }
+      .table-felt { min-height: 390px; padding: 20px 11px; }
+      .hand { min-height: 125px; }
+      .cards { gap: 5px; }
+      .card { width: 52px; height: 77px; }
+      .card-corner { top: 4px; left: 4px; font-size: 8px; }
+      .card-corner.bottom { top: auto; right: 4px; bottom: 4px; left: auto; }
+      .card-rank { font-size: 19px; }
+      .card-suit { font-size: 16px; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Navegación principal">
+      <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">21</span><span>BLACKJACK CLUB</span></a>
+      <span class="demo-badge">Solo fichas virtuales</span>
+    </nav>
+  </header>
+
+  <main class="wrap" id="inicio">
+    <section class="heading" aria-labelledby="pageTitle">
+      <div><p class="eyebrow">Blackjack · crupier se planta en 17</p><h1 id="pageTitle">La mesa está lista</h1></div>
+      <p class="heading-note">Juega con créditos de práctica. Sin dinero real, compras ni premios canjeables.</p>
+    </section>
+
+    <section class="scorebar" aria-label="Saldo y estadísticas">
+      <div class="score-item"><span>Saldo virtual</span><strong><span class="chip-icon" aria-hidden="true">◉</span> <span id="balance">1.000</span> fichas</strong></div>
+      <div class="score-item"><span>Apuesta actual</span><strong><span id="currentWager">0</span> fichas</strong></div>
+      <div class="score-item"><span>Manos ganadas</span><strong id="winCount">0</strong></div>
+    </section>
+
+    <div class="table-layout">
+      <section class="game-panel" aria-labelledby="tableTitle">
+        <div class="panel-head"><h2 id="tableTitle">Mesa de blackjack</h2><span class="round-label">21 · As vale 1 u 11</span></div>
+        <div class="table-felt">
+          <div class="hand" aria-labelledby="dealerLabel">
+            <div class="hand-label"><span id="dealerLabel">Crupier</span><span class="hand-total" id="dealerTotal">—</span></div>
+            <div class="cards" id="dealerCards" aria-label="Cartas del crupier"></div>
+          </div>
+          <div class="table-center"><p class="game-message" id="gameMessage" aria-live="polite">Elige tu apuesta y reparte para empezar.</p><span class="active-bet" id="tableHint">La mejor mano posible: 21.</span></div>
+          <div class="hand player-hand" aria-labelledby="playerLabel">
+            <div class="hand-label"><span id="playerLabel">Tu mano</span><span class="hand-total" id="playerTotal">—</span></div>
+            <div class="cards" id="playerCards" aria-label="Tus cartas"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="action-panel" aria-labelledby="actionTitle">
+        <div class="panel-head"><h2 id="actionTitle">Tu apuesta</h2><span class="round-label">Fichas de juego</span></div>
+        <div class="wager">
+          <div class="field"><label for="betAmount">Cantidad de fichas</label><div class="amount-row"><input id="betAmount" type="number" min="1" max="1000" step="1" value="10" inputmode="numeric"></div></div>
+          <div class="preset-row" role="group" aria-label="Cantidades rápidas"><button class="preset" type="button" data-amount="10">10</button><button class="preset" type="button" data-amount="25">25</button><button class="preset" type="button" data-amount="50">50</button><button class="preset" type="button" data-amount="100">100</button></div>
+          <button class="deal-button" id="dealButton" type="button">Repartir</button>
+          <p class="wager-status" id="wagerStatus" aria-live="polite">Se descuenta la apuesta al repartir. Reinicia el saldo cuando quieras.</p>
+        </div>
+        <div class="divider"></div>
+        <div class="controls">
+          <h3>Tu turno</h3>
+          <div class="button-grid">
+            <button class="game-button primary-action" id="hitButton" type="button" disabled>Pedir carta</button>
+            <button class="game-button" id="standButton" type="button" disabled>Plantarse</button>
+            <button class="game-button double-action" id="doubleButton" type="button" disabled>Doblar apuesta</button>
+          </div>
+        </div>
+        <button class="reset-button" id="newHandButton" type="button" hidden>Jugar otra mano</button>
+        <button class="reset-button" id="resetBalanceButton" type="button">Reiniciar saldo a 1.000</button>
+        <p class="result-message" id="roundMessage" aria-live="polite"></p>
+      </aside>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="stats-panel" aria-labelledby="statsTitle"><h2 class="bottom-title" id="statsTitle">Tus rondas</h2><div class="stats"><div class="stat"><span>Ganadas</span><strong id="wins">0</strong></div><div class="stat"><span>Empates</span><strong id="pushes">0</strong></div><div class="stat"><span>Perdidas</span><strong id="losses">0</strong></div></div></section>
+      <section class="rules-panel" aria-labelledby="rulesTitle"><h2 class="bottom-title" id="rulesTitle">Reglas de esta mesa</h2><p>El crupier se planta en 17. El blackjack natural paga 3:2; las victorias normales pagan 1:1. Doblar duplica la apuesta y reparte una sola carta.</p></section>
+    </div>
+  </main>
+
+  <footer><div class="wrap footer-inner"><span>Modo de práctica: fichas sin valor monetario.</span><span>No se pueden comprar, retirar ni canjear.</span></div></footer>
+
+  <script>
+    const suits = ["♠", "♥", "♦", "♣"];
+    const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    const balanceOutput = document.querySelector("#balance");
+    const wagerOutput = document.querySelector("#currentWager");
+    const betAmount = document.querySelector("#betAmount");
+    const dealButton = document.querySelector("#dealButton");
+    const hitButton = document.querySelector("#hitButton");
+    const standButton = document.querySelector("#standButton");
+    const doubleButton = document.querySelector("#doubleButton");
+    const newHandButton = document.querySelector("#newHandButton");
+    const resetBalanceButton = document.querySelector("#resetBalanceButton");
+    const gameMessage = document.querySelector("#gameMessage");
+    const roundMessage = document.querySelector("#roundMessage");
+    const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
+    let shoe = [];
+    let playerCards = [];
+    let dealerCards = [];
+    let balance = 1000;
+    let wager = 0;
+    let phase = "ready";
+    let wins = 0;
+    let pushes = 0;
+    let losses = 0;
+    let actionsTaken = 0;
+
+    function createShoe() {
+      shoe = [];
+      for (let deck = 0; deck < 6; deck += 1) {
+        suits.forEach((suit) => ranks.forEach((rank) => shoe.push({ rank, suit })));
+      }
+      for (let index = shoe.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shoe[index], shoe[swapIndex]] = [shoe[swapIndex], shoe[index]];
+      }
+    }
+
+    function drawCard() {
+      if (shoe.length < 20) createShoe();
+      return shoe.pop();
+    }
+
+    function cardPoints(card) {
+      if (card.rank === "A") return 11;
+      if (["K", "Q", "J"].includes(card.rank)) return 10;
+      return Number(card.rank);
+    }
+
+    function handValue(cards) {
+      let total = cards.reduce((sum, card) => sum + cardPoints(card), 0);
+      let aces = cards.filter((card) => card.rank === "A").length;
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces -= 1;
+      }
+      return total;
+    }
+
+    function isNatural(cards) {
+      return cards.length === 2 && handValue(cards) === 21;
+    }
+
+    function cardMarkup(card, hidden = false, index = 0) {
+      if (hidden) return '<div class="card card-back" aria-label="Carta oculta"></div>';
+      const red = ["♥", "♦"].includes(card.suit) ? "red" : "";
+      return `<div class="card ${red}" style="animation-delay:${index * 70}ms" aria-label="${card.rank} ${card.suit}"><span class="card-corner"><span>${card.rank}</span><span>${card.suit}</span></span><strong class="card-rank">${card.rank}</strong><span class="card-suit">${card.suit}</span><span class="card-corner bottom"><span>${card.rank}</span><span>${card.suit}</span></span></div>`;
+    }
+
+    function renderHands(revealDealer = phase !== "playing") {
+      document.querySelector("#playerCards").innerHTML = playerCards.map((card, index) => cardMarkup(card, false, index)).join("");
+      document.querySelector("#dealerCards").innerHTML = dealerCards.map((card, index) => cardMarkup(card, !revealDealer && index === 0, index)).join("");
+      document.querySelector("#playerTotal").textContent = playerCards.length ? handValue(playerCards) : "—";
+      document.querySelector("#dealerTotal").textContent = !dealerCards.length ? "—" : revealDealer ? handValue(dealerCards) : cardPoints(dealerCards[1]);
+      wagerOutput.textContent = numberFormat.format(wager);
+    }
+
+    function updateControls() {
+      const amount = Number(betAmount.value);
+      const canBet = Number.isInteger(amount) && amount > 0 && amount <= balance;
+      dealButton.disabled = phase !== "ready" || !canBet;
+      betAmount.disabled = phase === "playing";
+      document.querySelectorAll("[data-amount]").forEach((button) => { button.disabled = phase === "playing"; });
+      hitButton.disabled = phase !== "playing";
+      standButton.disabled = phase !== "playing";
+      doubleButton.disabled = phase !== "playing" || playerCards.length !== 2 || actionsTaken > 0 || balance < wager;
+      newHandButton.hidden = phase !== "complete";
+      resetBalanceButton.disabled = phase === "playing";
+      balanceOutput.textContent = numberFormat.format(balance);
+      wagerOutput.textContent = numberFormat.format(wager);
+    }
+
+    function setRoundMessage(message, kind = "") {
+      roundMessage.textContent = message;
+      roundMessage.className = `result-message ${kind}`;
+    }
+
+    function settleRound(outcome) {
+      phase = "complete";
+      let returned = 0;
+      let message = "";
+      let kind = "";
+      if (outcome === "blackjack") {
+        returned = wager * 2.5;
+        wins += 1;
+        message = `¡Blackjack! Cobraste ${numberFormat.format(returned)} fichas, con pago 3:2.`;
+        kind = "win";
+      } else if (outcome === "win") {
+        returned = wager * 2;
+        wins += 1;
+        message = `¡Mano ganada! Cobraste ${numberFormat.format(returned)} fichas.`;
+        kind = "win";
+      } else if (outcome === "push") {
+        returned = wager;
+        pushes += 1;
+        message = "Empate: recuperas tu apuesta.";
+      } else {
+        losses += 1;
+        message = "Esta mano no salió. Puedes jugar otra o reiniciar el saldo virtual.";
+        kind = "loss";
+      }
+      balance += returned;
+      gameMessage.textContent = message;
+      setRoundMessage(message, kind);
+      document.querySelector("#wins").textContent = wins;
+      document.querySelector("#pushes").textContent = pushes;
+      document.querySelector("#losses").textContent = losses;
+      renderHands(true);
+      updateControls();
+    }
+
+    function finishDealerTurn() {
+      while (handValue(dealerCards) < 17) dealerCards.push(drawCard());
+      const playerTotal = handValue(playerCards);
+      const dealerTotal = handValue(dealerCards);
+      if (playerTotal > 21) settleRound("loss");
+      else if (dealerTotal > 21 || playerTotal > dealerTotal) settleRound("win");
+      else if (playerTotal === dealerTotal) settleRound("push");
+      else settleRound("loss");
+    }
+
+    function deal() {
+      const amount = Number(betAmount.value);
+      if (phase !== "ready" || !Number.isInteger(amount) || amount < 1 || amount > balance) return;
+      wager = amount;
+      balance -= wager;
+      playerCards = [drawCard(), drawCard()];
+      dealerCards = [drawCard(), drawCard()];
+      phase = "playing";
+      actionsTaken = 0;
+      roundMessage.textContent = "";
+      roundMessage.className = "result-message";
+      const playerNatural = isNatural(playerCards);
+      const dealerNatural = isNatural(dealerCards);
+      renderHands(false);
+      updateControls();
+      if (playerNatural && dealerNatural) settleRound("push");
+      else if (dealerNatural) settleRound("loss");
+      else if (playerNatural) settleRound("blackjack");
+      else {
+        gameMessage.textContent = "Tu turno: pide carta, plántate o dobla.";
+        document.querySelector("#tableHint").textContent = "El crupier muestra una carta.";
+      }
+    }
+
+    function hit() {
+      if (phase !== "playing") return;
+      playerCards.push(drawCard());
+      actionsTaken += 1;
+      renderHands(false);
+      updateControls();
+      const total = handValue(playerCards);
+      if (total > 21) finishDealerTurn();
+      else gameMessage.textContent = `Tienes ${total}. ¿Pides otra o te plantas?`;
+    }
+
+    function stand() {
+      if (phase !== "playing") return;
+      gameMessage.textContent = "El crupier juega su mano…";
+      finishDealerTurn();
+    }
+
+    function doubleDown() {
+      if (phase !== "playing" || playerCards.length !== 2 || actionsTaken > 0 || balance < wager) return;
+      balance -= wager;
+      wager *= 2;
+      playerCards.push(drawCard());
+      actionsTaken += 1;
+      renderHands(false);
+      updateControls();
+      if (handValue(playerCards) > 21) finishDealerTurn();
+      else {
+        gameMessage.textContent = "Apuesta doblada: recibes una carta y el crupier juega.";
+        finishDealerTurn();
+      }
+    }
+
+    function startNextHand() {
+      if (phase !== "complete") return;
+      phase = "ready";
+      playerCards = [];
+      dealerCards = [];
+      wager = 0;
+      gameMessage.textContent = "Elige tu apuesta y reparte para empezar.";
+      document.querySelector("#tableHint").textContent = "La mejor mano posible: 21.";
+      renderHands(true);
+      updateControls();
+    }
+
+    betAmount.addEventListener("input", () => {
+      const amount = Number(betAmount.value);
+      document.querySelector("#wagerStatus").textContent = amount > balance
+        ? "Esa apuesta supera tu saldo virtual disponible."
+        : "Se descuenta la apuesta al repartir. Reinicia el saldo cuando quieras.";
+      updateControls();
+    });
+    document.querySelectorAll("[data-amount]").forEach((button) => {
+      button.addEventListener("click", () => {
+        betAmount.value = button.dataset.amount;
+        document.querySelectorAll("[data-amount]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        betAmount.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    });
+    dealButton.addEventListener("click", deal);
+    hitButton.addEventListener("click", hit);
+    standButton.addEventListener("click", stand);
+    doubleButton.addEventListener("click", doubleDown);
+    newHandButton.addEventListener("click", startNextHand);
+    resetBalanceButton.addEventListener("click", () => {
+      if (phase === "playing") return;
+      balance = 1000;
+      wins = 0;
+      pushes = 0;
+      losses = 0;
+      wager = 0;
+      phase = "ready";
+      playerCards = [];
+      dealerCards = [];
+      document.querySelector("#wins").textContent = "0";
+      document.querySelector("#pushes").textContent = "0";
+      document.querySelector("#losses").textContent = "0";
+      document.querySelector("#wagerStatus").textContent = "Saldo virtual reiniciado a 1.000 fichas.";
+      gameMessage.textContent = "Elige tu apuesta y reparte para empezar.";
+      setRoundMessage("");
+      document.querySelector("#tableHint").textContent = "La mejor mano posible: 21.";
+      renderHands(true);
+      updateControls();
+    });
+
+    createShoe();
+    renderHands(true);
+    updateControls();
+  </script>
+</body>
+</html>

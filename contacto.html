@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelZone - Contacto</title>
+    <link rel="icon" type="image/png" href="imagenes/gamepad-joystick-svgrepo-com.svg">
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="contenedor">
+    <main>
+        <h2>Contacta con nosotros</h2>
+        <p>¿Tienes alguna duda, sugerencia o quieres colaborar con nosotros? Rellena el siguiente formulario y nos pondremos en contacto contigo lo antes posible.</p>
+        <form action="index.html" method="get">
+            <label for="nombre">Tu Nickname o Nombre:</label><br>
+            <input type="text" id="nombre" name="nombre" required placeholder="Escribe tu nombre o nickname"><br>
+
+            <label for="email">Correo electrónico:</label><br>
+            <input type="email" id="email" name="email" required placeholder="Escribe tu correo electrónico"><br>
+
+            <label for="plataforma">Plataforma principal:</label><br>
+            <select id="plataforma" name="plataforma">
+                <option value="">Selecciona tu plataforma</option>
+                <option value="pc">PC</option>
+                <option value="ps5">PlayStation 5</option>
+                <option value="xbox">Xbox Series X</option>
+                <option value="switch">Nintendo Switch</option>
+                <option value="movil">Móvil</option>
+            </select><br>
+
+            <label for="mensaje">Mensaje:</label><br>
+            <textarea id="mensaje" name="mensaje" rows="5" required placeholder="Escribe tu mensaje aquí"></textarea><br>
+
+            <button type="submit" class="boton">Enviar mensaje</button>
+        </form>
+
+        <h3>Dónde estamos</h3>
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d46778.42535599569!2d-8.585969040832241!3d42.880197564005485!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd2efe44e2dd71a7%3A0xe0146888c087e311!2sSantiago%20de%20Compostela%2C%20La%20Coru%C3%B1a!5e0!3m2!1ses!2ses!4v1795452653235!5m2!1ses!2ses" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </main>
+
+    <aside>
+        <h3>Horario de atención</h3>
+        <p><strong>Lunes a Viernes:</strong><br> 9:00 - 18:00</p>
+        <hr>
+        <h3>Dirección</h3>
+        <p> Futaba-cho, 904<br>15702 Santiago, España</p>
+    </aside>
+</div>
+
+<footer>
+    <p>Proyecto Web - PixelZone</p>
+</footer>
+    
+</body>
+</html>
